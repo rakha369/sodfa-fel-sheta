@@ -1,8 +1,8 @@
-// All sound here is original and synthesised with Web Audio: harp, music box, warm pads and soft air, all in D major,
-// so every effect falls in tune with the quiet music that runs under the story.
+// The effects here are original and synthesised with Web Audio: harp, music box, warm pads and soft air, all tuned
+// to the piano and violin recordings that run under the story. Those two are the only recordings used here.
 let ctx = null, out = null, room = null, noise = null, bedGain = null, on = true, held = false, wantMusic = true, timer = 0;
 const loops = new Map();
-const N = n => 440*Math.pow(2, (n-69)/12);
+const N = n => 440*Math.pow(2, (n-71)/12); // a tone lower than written, to sit in the key of the piano and violin
 const SCALE = [62,64,66,69,71]; const note = i => SCALE[((i%5)+5)%5] + 12*Math.floor(i/5); // D E F# A B
 const rnd = (a,b) => a+Math.random()*(b-a);
 export function unlock(){
@@ -13,7 +13,7 @@ export function unlock(){
   // a warm hall
   const ir = ctx.createBuffer(2, R*2.8, R); for(let c=0;c<2;c++){ const b = ir.getChannelData(c); let q = 0; for(let i=0;i<b.length;i++){ const t = i/b.length; q += ((Math.random()*2-1)-q)*(.5-.4*t); b[i] = q*Math.pow(1-t, 3.2); } }
   room = ctx.createConvolver(); room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .5; room.connect(wet).connect(out);
-  bedGain = ctx.createGain(); bedGain.gain.value = 0; bedGain.connect(out); bedGain.connect(room);
+  bedGain = ctx.createGain(); bedGain.gain.value = 0; bedGain.connect(out);
   ctx.resume(); music(wantMusic);
 }
 export const hold = v => { held = v; if(ctx) v ? ctx.suspend() : ctx.resume(); };
@@ -63,13 +63,15 @@ function bed(freq, vol, swell){ const s = ctx.createBufferSource(), f = ctx.crea
 function every(ms, fn){ let i = 0; const t = setInterval(() => { if(!held) fn(i++); }, ms); return () => clearInterval(t); }
 export function loop(name){ if(!ctx || loops.has(name)) return; loops.set(name, beds[name]()); }
 export function endLoop(name){ for(const [k,stop] of [...loops]) if(!name || k === name){ stop(); loops.delete(k); } }
-// ---- the quiet waltz under the story: an original eight-bar turn, harp and pad below, a music box that wanders above
-const BAR = 2.7, CHORDS = [[50,57,62,66],[47,54,62,66],[43,55,59,66],[45,57,61,64],[50,57,62,69],[42,54,57,64],[43,55,62,66],[45,57,62,64]];
-const LINE = [[7,null,6],[5,null,null],[4,5,6],[3,null,null],[7,8,9],[8,null,6],[5,null,4],[3,null,null]];
-let bar = 0, next = 0;
-function compose(){ if(!ctx || held) return; if(next < ctx.currentTime) next = ctx.currentTime+.1;
-  while(next < ctx.currentTime+1.2){ const at = next-ctx.currentTime, c = CHORDS[bar%8]; c.slice(0,3).forEach(n => pad(n+(n<48?12:0), at, .03, BAR*1.5, bedGain));
-    harp(c[0], at, .07, bedGain); harp(c[2], at+BAR/3, .04, bedGain); harp(c[3], at+BAR*2/3, .04, bedGain);
-    if(bar%16 >= 4) LINE[bar%8].forEach((n,i) => n !== null && box(note(n+(bar%32 >= 16 && i === 0 ? 2 : 0)), at+i*BAR/3, .045, bedGain));
-    next += BAR; bar++; } }
-export function music(v){ wantMusic = v; if(!ctx) return; bedGain.gain.cancelScheduledValues(ctx.currentTime); bedGain.gain.setTargetAtTime(v ? .55 : 0, ctx.currentTime, v ? 1.6 : .5); clearInterval(timer); if(v){ timer = setInterval(compose, 300); compose(); } }
+// ---- Mansour's two recordings: the piano goes round under the whole story, the violin comes in for the tender moments
+const files = {}; let nextPiano = 0, violinEnd = 0;
+const load = n => files[n] ??= fetch(`audio/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(b => files[n+'!'] = b).catch(e => { console.warn(n, e.name); delete files[n]; });
+const PIANO = 46, CROSS = 5, LEVEL = .34;
+function compose(){ const b = files['piano!']; if(!ctx || held || !b || nextPiano > ctx.currentTime+1) return;
+  const t = Math.max(ctx.currentTime+.05, nextPiano), s = ctx.createBufferSource(), g = ctx.createGain(), len = Math.min(PIANO, b.duration); s.buffer = b;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t+(nextPiano ? CROSS*.5 : 1.5)); g.gain.setValueAtTime(1, t+len-CROSS); g.gain.linearRampToValueAtTime(0, t+len); s.connect(g).connect(bedGain); s.start(t); s.stop(t+len); nextPiano = t+len-CROSS*2; }
+export function music(v){ wantMusic = v; if(!ctx) return; load('piano'); load('violin'); const g = bedGain.gain; g.cancelScheduledValues(ctx.currentTime); g.setTargetAtTime(v ? LEVEL : 0, ctx.currentTime, v ? 1.2 : .5); clearInterval(timer); if(v){ timer = setInterval(compose, 300); compose(); } else stopViolin(); }
+let bow = null;
+function stopViolin(){ if(!bow) return; bow.g.gain.setTargetAtTime(0, ctx.currentTime, .3); bow.s.stop(ctx.currentTime+1.5); bow = null; violinEnd = 0; }
+export function violin(){ const b = files['violin!']; if(!ctx || held || !b || !wantMusic || ctx.currentTime < violinEnd) return; const t = ctx.currentTime+.6, s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = .36; s.connect(g); send(g); s.start(t); violinEnd = t+b.duration; bow = {s,g};
+  bedGain.gain.setTargetAtTime(LEVEL*.3, t-.5, .4); bedGain.gain.setTargetAtTime(LEVEL, violinEnd-1.6, 1.2); }

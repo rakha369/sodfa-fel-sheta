@@ -1,8 +1,8 @@
-import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=6';
-import {cast, wash, mat, add, ball, turned} from './actors.js?v=6';
-import {builders, lantern, star, butterflyBird} from './sets.js?v=6';
-import {chapters, letter, scenes} from './story.js?v=6';
-import * as sfx from './sfx.js?v=6';
+import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=7';
+import {cast, wash, mat, add, ball, turned} from './actors.js?v=7';
+import {builders, lantern, star, butterflyBird} from './sets.js?v=7';
+import {chapters, letter, scenes} from './story.js?v=7';
+import * as sfx from './sfx.js?v=7';
 const fx = sfx.play;
 
 const PI = Math.PI, V3 = THREE.Vector3, R = Math.random;
@@ -196,7 +196,7 @@ async function chapter2(){
   const dorra = actor('mermaid', -.45,-.4,'sing', .56);
   const rk = new THREE.Group(); ball(rk, .3, mat('#5d6f8c'), 0,0,0, 1.15,.8,.6, true); ball(rk, .17, mat('#6f83a3'), .26,.02,-.04, 1,.9,.6, true); const rock = prop(rk, -.45,-.3,.4);
   lamp(0, -1.38,.45,1.3, 1.2); lamp(1, 0,-.8,1.4, .9);
-  act(dorra,'sing'); sfx.loop('sea');
+  act(dorra,'sing'); sfx.loop('sea'); sfx.violin();
   const notes = sparkle(14, -.45,-.55,1.0, .45, .8, '#ffe39a', .25);
   look(shot(-.45,-.45,.85, 1.9,1.7, 0,.2), 1.4);
   await say(scenes[8].a[0]);
@@ -299,7 +299,7 @@ async function chapter3(){
   await turn(() => makeSet('ballroom'), SPREAD, {page:false, sec:1.3});
   let w2 = actor('beauty', -.34,-.36), z2 = actor('beast', .34,-.36); z2.userData.oud.visible = false;
   lamp(0, 0,-.2,1.75, 1.6); lamp(1, 0,-1.2,1.3, .8);
-  act(z2,'dance'); act(w2,'dance');
+  act(z2,'dance'); act(w2,'dance'); sfx.violin();
   let spinning = true, ang = 0;
   const driver = prop(new THREE.Group(), 0,0,0, (t,dt) => { ang += dt*1.4; w2.position.set(-Math.cos(ang)*.4, -.36 - Math.sin(ang)*.36, .29); z2.position.set(Math.cos(ang)*.4, -.36+Math.sin(ang)*.36, .29); w2.rotation.z = Math.sin(ang)*.8; z2.rotation.z = -Math.sin(ang)*.8; });
   look(shot(0,-.3,1.0, 2.1,2.0, .5,.2), 3);
@@ -429,7 +429,7 @@ async function finale(){
   await say(s28[2]);
   look(shot(.2,-.15,.85, 1.7,1.8, 0,.2), 2);
   await touch('افتحي الرسالة', 5);
-  fx.page(); hush(); const L = $('#letter'); L.querySelector('h2').textContent = letter.title; const p = L.querySelector('p'); p.textContent = '';
+  fx.page(); sfx.violin(); hush(); const L = $('#letter'); L.querySelector('h2').textContent = letter.title; const p = L.querySelector('p'); p.textContent = '';
   L.querySelector('.sign').textContent = letter.sign; L.querySelector('.sign').classList.remove('in'); L.classList.add('in');
   for(const line of letter.body.split('\n')){ const sp = document.createElement('span'); sp.textContent = line || ' '; p.appendChild(sp); await wait(line ? .9 : .2, false); }
   await wait(.8, false); L.querySelector('.sign').classList.add('in');
@@ -527,7 +527,7 @@ async function concert(){
 
 async function ending(){
   fly.visible = true; fly.position.copy(toWorld(0,-.3,2.1)); fly.rotation.set(1.1,0,0);
-  sfx.endLoop(); fx.fold();
+  sfx.endLoop(); fx.fold(); sfx.violin();
   // everything folds back into the pages
   const gone = [...actors, ...props];
   await tween(.6, t => gone.forEach(o => o.scale.setScalar(Math.max(.001, (o.userData.size ?? (o.userData.size = o.scale.x))*(1-t))))); gone.forEach(remove);
