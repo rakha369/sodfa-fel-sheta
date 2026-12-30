@@ -1,8 +1,8 @@
-import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=5';
-import {cast, wash, mat, add, ball, turned} from './actors.js?v=5';
-import {builders, lantern, star, butterflyBird} from './sets.js?v=5';
-import {chapters, letter, scenes} from './story.js?v=5';
-import * as sfx from './sfx.js?v=5';
+import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=6';
+import {cast, wash, mat, add, ball, turned} from './actors.js?v=6';
+import {builders, lantern, star, butterflyBird} from './sets.js?v=6';
+import {chapters, letter, scenes} from './story.js?v=6';
+import * as sfx from './sfx.js?v=6';
 const fx = sfx.play;
 
 const PI = Math.PI, V3 = THREE.Vector3, R = Math.random;
@@ -449,15 +449,15 @@ async function finale(){
   await say(scenes[31].b[1]);
 }
 
-// ---------- the song: one minute from YouTube's own player, shown on the page (no copy of the recording is stored here)
-const SONG = {ids:['TPujSyd1EUk','BUoDZMvueMw','IOFJN8-1cDc'], start:0, length:60};
+// ---------- the song: up to the end of the title line; from the encrypted clip, else YouTube's own player
+const SONG = {ids:['TPujSyd1EUk','BUoDZMvueMw','IOFJN8-1cDc'], start:0, length:101};
 const song = {player:null, ready:null, playing:false, wanted:false, i:0};
 const own = {audio:null, ok:false, ended:null};
 const secret = new URLSearchParams(location.hash.slice(1)).get('k');
 if(secret) (async () => {
   const raw = Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const b = await (await fetch('audio/song.bin')).arrayBuffer();
+  const b = await (await fetch('audio/song.bin?v=6')).arrayBuffer();
   const mp3 = await crypto.subtle.decrypt({name:'AES-GCM', iv:b.slice(0,12)}, key, b.slice(12));
   own.audio = new Audio(URL.createObjectURL(new Blob([mp3], {type:'audio/mpeg'}))); own.audio.preload = 'auto'; own.ok = true;
 })().catch(e => console.warn('song', e.name));
@@ -496,7 +496,7 @@ async function concert(){
   act(amr,'bow'); await wait(1.2); act(amr,'reach');
   await touch('شغّلي الأغنية', 9e9);
   act(singer,'sing'); act(amr,'lead'); act(reem,'follow');
-  song.wanted = true; sfx.endLoop();
+  song.wanted = true; sfx.endLoop(); sfx.music(false);
   const id = run; let over = null;
   if(own.ok){ const a = own.audio; a.muted = !sound; a.currentTime = 0; over = new Promise(ok => a.onended = ok);
     await a.play().then(() => song.playing = true, () => over = null); if(id !== run) throw Stale; }
@@ -514,11 +514,14 @@ async function concert(){
     await look(shot(-.15,.1,1.15, 1.9,2.0, .15,.12, -.06), 10);
     await look(shot(.3,-.62,.98, 1.35,1.6, .12,.15, -.08), 11);
     await look(shot(.05,-.4,.95, 2.2,2.1, -.28,.4, -.05), 13);
-    await look(wide, 13); })();
+    await look(wide, 13);
+    await look(shot(.3,-.62,.98, 1.45,1.7, -.18,.14, -.08), 14);
+    await look(shot(-.1,-.2,1.05, 1.9,2.0, .22,.2, -.05), 14);
+    await look(wide, 14); })();
   drift.catch(() => {});
   if(over){ minute.catch(() => {}); await Promise.race([over, minute.then(() => over)]); if(id !== run) throw Stale; } else await minute;
   if(!over && song.player?.setVolume) await tween(2.5, t => { try{ song.player.setVolume(100*(1-t)); }catch{} }, x=>x);
-  stopSong(); fx.cheer(); act(singer,'bow'); act(amr,'idle'); act(reem,'idle');
+  stopSong(); sfx.music(true); fx.cheer(); act(singer,'bow'); act(amr,'idle'); act(reem,'idle');
   await wait(1.6);
 }
 
@@ -542,7 +545,7 @@ async function ending(){
 }
 
 const parts = [prologue, chapter1, chapter2, chapter3, chapter4, chapter5, finale, concert, ending];
-function clearAll(){ stopSong(); sfx.endLoop(); [...actors, ...props].forEach(remove); sets.forEach(s => stage.remove(s.group)); sets = []; lamps.forEach(l => { l.userData.to = 0; l.intensity = 0; });
+function clearAll(){ stopSong(); sfx.endLoop(); sfx.music(true); [...actors, ...props].forEach(remove); sets.forEach(s => stage.remove(s.group)); sets = []; lamps.forEach(l => { l.userData.to = 0; l.intensity = 0; });
   wash.uWR.value = 99; card(null); $('#letter').classList.remove('in'); $('#hint').hidden = true; hush(); }
 function resetWorld(){ clearAll(); fly.visible = false; $('#bar').hidden = true; }
 async function play(from=0){
