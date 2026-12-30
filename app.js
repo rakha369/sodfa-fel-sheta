@@ -1,7 +1,7 @@
-import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=3';
-import {cast, wash, mat, add, ball, turned} from './actors.js?v=3';
-import {builders, lantern, star, butterflyBird} from './sets.js?v=3';
-import {chapters, letter, scenes} from './story.js?v=3';
+import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=4';
+import {cast, wash, mat, add, ball, turned} from './actors.js?v=4';
+import {builders, lantern, star, butterflyBird} from './sets.js?v=4';
+import {chapters, letter, scenes} from './story.js?v=4';
 
 const PI = Math.PI, V3 = THREE.Vector3, R = Math.random;
 const params = new URLSearchParams(location.search);
@@ -409,6 +409,7 @@ async function chapter5(){
 }
 
 async function finale(){
+  loadSong();
   const s = turn(() => makeSet('birthday'), shot(0,0,.95, 3.1,2.4, 0,.34), {page:false, sec:2});
   await fadeTo(false, '#fff3d6', 1.1); const set = await s;
   lamp(0, .2,-.15,1.35, 1.5, '#ffd08a'); lamp(1, -1.0,.3,1.2, .9);
@@ -438,6 +439,68 @@ async function finale(){
   fly.visible = true; const a = toWorld(.2,-.15,1.8);
   await tween(2.4, t => { fly.position.copy(a).add(new V3(Math.sin(t*6)*.3, -t*.3, t*.7)); fly.rotation.set(1.1,0,Math.sin(t*4)*.4); });
   await say(scenes[31].b[1]);
+}
+
+// ---------- the song: one minute from YouTube's own player, shown on the page (no copy of the recording is stored here)
+const SONG = {ids:['TPujSyd1EUk','BUoDZMvueMw','IOFJN8-1cDc'], start:0, length:60};
+const song = {player:null, ready:null, playing:false, wanted:false, i:0};
+function loadSong(){
+  return song.ready ??= new Promise(ok => {
+    const fail = setTimeout(() => ok(false), 12000);
+    window.onYouTubeIframeAPIReady = () => { song.player = new YT.Player('yt', {width:'100%', height:'100%', host:'https://www.youtube-nocookie.com', videoId:SONG.ids[0],
+      playerVars:{start:SONG.start, playsinline:1, rel:0, controls:1},
+      events:{ onReady:() => { clearTimeout(fail); ok(true); }, onStateChange:e => { song.playing = e.data === 1; },
+        onError:() => { if(++song.i < SONG.ids.length && song.wanted) song.player.loadVideoById(SONG.ids[song.i], SONG.start); } }}); };
+    const j = document.createElement('script'); j.src = 'https://www.youtube.com/iframe_api'; j.onerror = () => { clearTimeout(fail); ok(false); }; document.head.append(j); });
+}
+function stopSong(){ song.wanted = false; $('#song').classList.remove('in'); try{ song.player?.pauseVideo?.(); }catch{} }
+function snowfall(n=420){
+  const a = new Float32Array(n*3); for(let i=0;i<n;i++) a.set([R()*4.4-2.2, R()*3-1.7, R()*2.6], i*3);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a,3)); const m = snow.material.clone(); m.size = .045;
+  const p = new THREE.Points(g, m); p.frustumCulled = false; const box = new THREE.Group(); box.add(p);
+  const fl = mat('#f4faff',{glow:.8}), big = [...Array(16)].map(() => { const f = new THREE.Group(); for(let k=0;k<3;k++) add(f, new THREE.BoxGeometry(.075,.004,.008), fl).rotation.y = k*PI/3; f.userData.p = [R()*3.6-1.8, R()*2-1.4, R()*2.4]; box.add(f); return f; });
+  return prop(box, 0,0,.3, (t,dt) => { const q = g.attributes.position; for(let i=0;i<n;i++){ let z = q.getZ(i) - Math.min(dt,.1)*(.16+(i%6)*.03); if(z < 0) z += 2.6; q.setZ(i,z); q.setX(i, q.getX(i)+Math.sin(t*.8+i)*.0006); } q.needsUpdate = true;
+    big.forEach((f,i) => { const [x,y,z] = f.userData.p; f.position.set(x+Math.sin(t*.7+i)*.12, y, ((z-t*.13)%2.4+2.4)%2.4); f.rotation.y = t*.5+i; }); });
+}
+async function concert(){
+  fly.visible = false; loadSong();
+  const wide = shot(0,.1,1.0, 2.9,2.5, 0,.2, -.03);
+  await turn(() => makeSet('lebanon'), wide, {sec:2});
+  snowfall();
+  lamp(0, 0,-.1,1.7, 1.6, '#fff0d0'); lamp(1, 0,-1.2,1.3, 1.0, '#ffc890');
+  const singer = actor('singer', -.42,.36,'idle', .455);
+  const mic = new THREE.Group(); add(mic, new THREE.CylinderGeometry(.007,.007,.78,6).rotateX(PI/2), mat('#c9ced8',{metal:true}), 0,0,.39); ball(mic, .026, mat('#22242e'), 0,.02,.8); add(mic, new THREE.CylinderGeometry(.07,.08,.015,20).rotateX(PI/2), mat('#22242e'), 0,0,.01); prop(mic, -.29,.12,.45);
+  const reem = actor('reem', -1.5,-.62), amr = actor('amr', 1.5,-.62);
+  const a = walk(amr, .55,-.62, 2.2), b = walk(reem, .07,-.62, 2.2); await a; await b;
+  reem.rotation.z = 1; amr.rotation.z = -1;
+  act(amr,'bow'); await wait(1.2); act(amr,'reach');
+  await touch('شغّلي الأغنية', 9e9);
+  act(singer,'sing'); act(amr,'lead'); act(reem,'follow');
+  song.wanted = true; $('#song').classList.add('in');
+  const id = run;
+  loadSong().then(ok => { if(id !== run || !song.wanted) return; if(!ok){ $('#song').classList.remove('in'); return; } song.player.setVolume(100); song.player.loadVideoById(SONG.ids[song.i], SONG.start); });
+  // they turn slowly around each other
+  let clockT = 0; const r = .235;
+  prop(new THREE.Group(), 0,0,0, (t,dt) => { clockT += dt; const q = Math.sin(clockT*.42)*.62, x = Math.cos(q)*r, y = Math.sin(q)*r, cx = .3 + Math.sin(clockT*.2)*.07;
+    reem.position.set(cx-x, -.62-y, .33); amr.position.set(cx+x, -.62+y, .33); reem.rotation.z = 1.08 + q*.8; amr.rotation.z = -1.08 + q*.8; });
+  // wait for the sound itself, so the minute is a minute of music
+  for(let i=0; i<24 && !song.playing && $('#song').classList.contains('in'); i++) await wait(.5, false);
+  const minute = wait(SONG.length, false);
+  const drift = (async () => {
+    await look(shot(.1,-.45,1.0, 2.1,2.1, -.2,.16, -.06), 9);
+    await look(shot(-.15,.1,1.15, 1.9,2.0, .15,.12, -.06), 10);
+    await look(shot(.3,-.62,.98, 1.35,1.6, .12,.15, -.08), 11);
+    await look(shot(.05,-.4,.95, 2.2,2.1, -.28,.4, -.05), 13);
+    await look(wide, 13); })();
+  drift.catch(() => {});
+  await minute;
+  if(song.player?.setVolume) await tween(2.5, t => { try{ song.player.setVolume(100*(1-t)); }catch{} }, x=>x);
+  stopSong(); act(singer,'bow'); act(amr,'idle'); act(reem,'idle');
+  await wait(1.6);
+}
+
+async function ending(){
+  fly.visible = true; fly.position.copy(toWorld(0,-.3,2.1)); fly.rotation.set(1.1,0,0);
   // everything folds back into the pages
   const gone = [...actors, ...props];
   await tween(.6, t => gone.forEach(o => o.scale.setScalar(Math.max(.001, (o.userData.size ?? (o.userData.size = o.scale.x))*(1-t))))); gone.forEach(remove);
@@ -454,8 +517,8 @@ async function finale(){
   await touch('من الأول', 9e9);
 }
 
-const parts = [prologue, chapter1, chapter2, chapter3, chapter4, chapter5, finale];
-function clearAll(){ [...actors, ...props].forEach(remove); sets.forEach(s => stage.remove(s.group)); sets = []; lamps.forEach(l => { l.userData.to = 0; l.intensity = 0; });
+const parts = [prologue, chapter1, chapter2, chapter3, chapter4, chapter5, finale, concert, ending];
+function clearAll(){ stopSong(); [...actors, ...props].forEach(remove); sets.forEach(s => stage.remove(s.group)); sets = []; lamps.forEach(l => { l.userData.to = 0; l.intensity = 0; });
   wash.uWR.value = 99; card(null); $('#letter').classList.remove('in'); $('#hint').hidden = true; hush(); }
 function resetWorld(){ clearAll(); fly.visible = false; $('#bar').hidden = true; }
 async function play(from=0){
@@ -476,7 +539,7 @@ const up = e => { if(!pointers.delete(e.pointerId)) return; pinch = 0; if(!point
 el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 el.addEventListener('wheel', e => { e.preventDefault(); user.zoom = Math.max(.55, Math.min(1.6, user.zoom*(1+e.deltaY*.001))); }, {passive:false});
 function tap(){ if(paused) return setPaused(false); if(touchWait) touchWait.go(); else if(hurry){ hurry.t = hurry.sec; } }
-function setPaused(v){ paused = v; $('#pause').textContent = v ? 'كمّلي' : 'استني'; }
+function setPaused(v){ paused = v; if(song.wanted && song.player?.playVideo) v ? song.player.pauseVideo() : song.player.playVideo(); $('#pause').textContent = v ? 'كمّلي' : 'استني'; }
 $('#hint').addEventListener('click', () => touchWait && touchWait.go());
 $('#pause').addEventListener('click', () => setPaused(!paused));
 $('#letter').addEventListener('click', () => touchWait && touchWait.go());

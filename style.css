@@ -37,3 +37,7 @@ button:focus-visible{outline:2px solid #e9c987;outline-offset:3px}
 #letter .sign.in{clip-path:inset(-20% 0 -20% 0)}
 #ui{padding-top:44px;background:linear-gradient(#0b102000,#0b1020b8 45%,#0b1020e6)}
 #card,#letter{z-index:2}
+#song{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;width:min(76vw,356px);height:200px;transform:translate(-50%,-260px);transition:transform .8s;visibility:hidden;border:3px solid #c9a35a;border-radius:10px;overflow:hidden;background:#10182c;box-shadow:0 10px 40px #000a}
+#song.in{transform:translate(-50%,0);visibility:visible}
+#song iframe{width:100%;height:100%;border:0;display:block}
+@media (min-width:900px){#song{left:auto;right:20px;transform:translate(0,-260px)}#song.in{transform:none}}

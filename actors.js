@@ -120,7 +120,7 @@ export function person(o){
   if(o.flower){ const f = joint(head, .13,-.11,.29), m = mat(o.flower,{glow:.35}); for(let k=0;k<5;k++) ball(f, .028, m, Math.cos(k*1.257)*.028, 0, Math.sin(k*1.257)*.028, 1,.6,1); ball(f, .016, mat('#ffe08a',{glow:.6}), 0,-.02,0); }
   if(o.starfish){ const f = joint(head, .13,-.12,.28); for(let k=0;k<5;k++) ball(f, .02, mat('#ffd27a',{glow:.6}), Math.cos(k*1.257+1.57)*.028, 0, Math.sin(k*1.257+1.57)*.028, 1,.6,1); }
   if(o.crown){ const k = joint(head, 0,0,.325); add(k, new THREE.CylinderGeometry(.105,.1,.035,24,1,true).rotateX(PI/2), mat('#e2b45a',{metal:true, side:THREE.DoubleSide})); for(let i=0;i<8;i++) ball(k, .017, mat('#e2b45a',{metal:true}), Math.cos(i*PI/4)*.103, Math.sin(i*PI/4)*.103, .03, 1,1,1.7); }
-  if(o.style === 'short'){ for(let i=0;i<9;i++) ball(locks, .05, hair, -.12+i*.03, -.115-Math.sin(i/8*PI)*.022, .295+Math.sin(i*1.7)*.012, 1,1,.8); }
+  if(o.style === 'short'){ ball(locks, .165, hair, 0,.05,.155, 1.04,.86,.92, true); for(let i=0;i<9;i++) ball(locks, .05, hair, -.12+i*.03, -.115-Math.sin(i/8*PI)*.022, .295+Math.sin(i*1.7)*.012, 1,1,.8); }
   if(o.hat === 'top'){ const h = joint(head, .02,.01,.325); h.rotation.y = .14; add(h, turned([[0,0],[.17,0],[.17,.012],[.11,.016],[.105,.17],[0,.175]]), mat('#17101f'), 0,0,0, true);
     add(h, new THREE.TorusGeometry(.11,.016,8,32), mat(o.accent || '#b53d9a', {glow:.5}), 0,0,.035); }
   if(o.hat === 'cap'){ const h = joint(head, 0,0,.315); add(h, turned([[0,.02],[.185,.0],[.19,.02],[.14,.075],[0,.085]]), mat('#22344f'), 0,.01,0, true); ball(h, .06, mat('#1b2a41'), 0,-.16,.005, 1.4,1,.22); }
@@ -151,6 +151,8 @@ export function person(o){
     if(p === 'reach') Object.assign(a, {rx:-1.55, ry:.05, re:-.05, lean:.1});
     if(p === 'sing') Object.assign(a, {rx:-.75, ry:.35, re:-1.7, lx:-.3, ly:.75+Math.sin(t*1.7)*.25, le:-.6, tilt:Math.sin(t*1.7)*.18, nod:-.14, z:b*.01});
     if(p === 'dance') Object.assign(a, {lx:-.5, rx:-1.2, ly:1.25+b*.15, ry:.0, le:-.2, re:-.9, lh:Math.sin(t*4)*.22, rh:-Math.sin(t*4)*.22, z:Math.abs(Math.sin(t*4))*.045, tilt:Math.sin(t*2)*.14});
+    if(p === 'lead') Object.assign(a, {lx:-1.05, rx:-1.35, ly:.12, ry:-.45, le:-.35, re:-.25, tilt:.13+Math.sin(t*1.5)*.05, nod:.1, lh:Math.sin(t*1.5)*.14, rh:-Math.sin(t*1.5)*.14, z:Math.abs(Math.sin(t*1.5))*.012});
+    if(p === 'follow') Object.assign(a, {lx:-1.35, rx:-1.75, ly:.45, ry:-.05, le:-.25, re:-.35, tilt:-.17+Math.sin(t*1.5)*.05, nod:-.04, lh:-Math.sin(t*1.5)*.14, rh:Math.sin(t*1.5)*.14, z:Math.abs(Math.sin(t*1.5))*.012});
     if(p === 'cast') Object.assign(a, {ry:-2.0+Math.sin(t*5)*.35, rx:-.7+Math.cos(t*5)*.45, re:-.1, ly:.9, lx:-.2, le:-.5, tilt:-.1, nod:-.1});
     if(p === 'cheer') Object.assign(a, {ly:2.4+Math.sin(t*10)*.2, ry:-2.4-Math.sin(t*10)*.2, z:Math.abs(Math.sin(t*5))*.09});
     if(p === 'sit') Object.assign(a, {z:-.26, lh:-1.45, rh:-1.45, lk:1.35, rk:1.35, lx:-.5, rx:-.5, le:-.5, re:-.5});
@@ -192,5 +194,9 @@ export const cast = {
   beautyGown: () => person({top:'#ef7f99', dress:'gown', hair:'#5b2f1c', style:'waves', eyes:'#5a3418', accent:'#ffe9b0', shoes:'#8a2740', flower:'#c8324b'}),
   beast: () => person({top:'#1f6a52', coat:true, skin:'#98a0b8', hair:'#626a86', pale:'#cfd5e4', style:'mane', beast:true, eyes:'#c98a1e', legs:'#26304a', shoes:'#626a86', accent:'#e9c987', size:1.3, oud:true}),
   cinderella: () => person({top:'#c5b6ea', dress:'gown', hair:'#9a4524', style:'crown', skin:'#f0bd93', eyes:'#3d5f9a', accent:'#f4f7ff', shoes:'#d8f4ff'}),
+  singer: () => person({top:'#f6f1ea', dress:'gown', hair:'#6b3a22', style:'waves', cape:'#fffaf2', skin:'#f0c3a0', eyes:'#4a3020', shoes:'#efe6d8', accent:'#f4e3b4', size:.98}),
+  // Reem and Amr: neutral looks until Mansour describes them
+  reem: () => person({top:'#b5405f', dress:'gown', hair:'#3a2018', style:'waves', skin:'#eebb95', eyes:'#4a2a17', accent:'#ffe3a0', shoes:'#8a2740', size:.98}),
+  amr: () => person({top:'#22335f', coat:true, hair:'#1f1512', style:'short', skin:'#d9a077', eyes:'#3a2214', accent:'#e9c987', legs:'#1a2340', shoes:'#2a1a12', size:1.1}),
   sahar: () => person({top:'#6a2a8c', dress:'gown', hair:'#1d0f2b', style:'waves', cape:'#2a2f8c', skin:'#dca07a', shoes:'#170b22', eyes:'#5b2a86', accent:'#e455b8', wand:'#e7a6ff', fan:'#f4c6f0'}),
 };

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {mat, add, ball, turned} from './actors.js?v=3';
+import {mat, add, ball, turned} from './actors.js?v=4';
 const PI = Math.PI, R = Math.random;
 const S = a => { const s = new THREE.Shape(); s.moveTo(...a[0]); for(const p of a.slice(1)) s.lineTo(...p); s.closePath(); return s; };
 const gold = () => mat('#e2b45a', {metal:true});
@@ -196,4 +196,38 @@ export const builders = {
     const pearls = new THREE.Group(); for(let i=0;i<20;i++){ const a = i*PI/10; ball(pearls, .028, mat('#fbf1e6',{glow:.4}), Math.cos(a)*.17, Math.sin(a)*.12, .03); } set.put(pearls, .85, -.75, 0, .4);
     const l = lantern(1.3); set.put(l, 1.35, -.2, .12, .3); const rose = new THREE.Group(); add(rose, new THREE.CylinderGeometry(.01,.01,.3,6).rotateX(PI/2), mat('#2c6b4c'), 0,0,.15); const rb = bloom(.1,'#c8324b'); rb.position.z = .33; rose.add(rb); set.put(rose, 1.05, -.45, 0, .45);
     flowers(set, '#f08fb0'); return set; },
+
+  // a winter stage in the mountains of Lebanon: cedars, an arched stone house, old columns, a cable car
+  lebanon(){ const set = popSet(); const snowM = '#e9f1fb';
+    const back = cloudHill(3.8, 2.1, 1, '#16264f'); set.put(back, 0, 1.2);
+    const ridge = (x,y,w,h,c) => { const g = new THREE.Group(); g.add(peaks(w,h,c)); const s = cut(S([[-w*.04-w*.09,h*.76],[-w*.04,h],[-w*.04+w*.1,h*.7],[w*.03,h*.78],[-w*.03,h*.66],[-w*.08,h*.75]]), snowM); s.position.y = -.02; g.add(s); const s2 = cut(S([[w*.24,h*.7],[w*.29,h*.82],[w*.37,h*.55],[w*.31,h*.64]]), snowM); s2.position.y = -.02; g.add(s2); set.put(g,x,y); };
+    ridge(-.7,1.12,2.6,1.55,'#4d6a9c'); ridge(.95,1.07,2.2,1.25,'#6483b4');
+    const moon = disc(.15,'#fff3cf',{glow:1}); set.put(moon, -1.25, 1.15, 1.72);
+    const st = [...Array(14)].map(() => { const s = star(.018+R()*.016,'#fff2c8'); set.put(s, -1.6+R()*3.2, 1.16, 1.2+R()*.6); return s; }); set.ticks.push(t => st.forEach((s,i) => s.scale.setScalar(.75+.35*Math.sin(t*2+i*2))));
+    // cedars: flat spreading tiers
+    const cedar = (x,y,h) => { const g = new THREE.Group(); add(g, turned([[0,0],[.07*h,0],[.035*h,h*.8],[0,h*.9]],10), mat('#5a3c28'), 0,0,0,true);
+      [[.3,.62],[.48,.52],[.65,.38],[.8,.24],[.93,.12]].forEach(([z,r],i) => { const o = i%2?.05:-.05; ball(g, r*h, mat('#24604a'), o*h,0,z*h, 1,.5,.13, true); ball(g, r*h*.93, mat(snowM,{glow:.2}), o*h,-.01,z*h+.045*h, 1,.5,.09); }); set.put(g,x,y); };
+    cedar(-1.72,.55,1.15); cedar(1.78,.5,1.0); cedar(-1.85,-.15,.6); cedar(1.88,-.2,.55);
+    // stone house: red tiles, triple arch
+    const h = new THREE.Group(); h.add(cut(S([[-.34,0],[.34,0],[.34,.5],[-.34,.5]]), '#d9c3a0',{depth:.03})); const rf = cut(S([[-.4,.5],[-.24,.7],[.24,.7],[.4,.5]]), '#b5452f',{depth:.04}); rf.position.y = -.01; h.add(rf);
+    for(const x of [-.14,0,.14]){ const q = new THREE.Shape(); q.moveTo(-.052,.16); q.lineTo(-.052,.32); q.absarc(0,.32,.052,PI,0,true); q.lineTo(.052,.16); q.closePath(); const w = cut(q,'#ffca6b',{glow:1}); w.position.set(x,-.04,0); h.add(w); }
+    set.put(h, 1.22, .62, 0);
+    // stage between old stone columns
+    const deck = new THREE.Group(); add(deck, turned([[0,0],[.82,0],[.82,.16],[0,.16]],48), mat('#6b4a36'), 0,0,0,true).scale.set(1,.5,1); add(deck, new THREE.TorusGeometry(.82,.014,8,64), gold(), 0,0,.16).scale.set(1,.5,1); set.put(deck, 0,.45,0,.1);
+    for(const x of [-.98,-.72,.72,.98]){ const c = new THREE.Group(), m = mat('#d8c39c',{glow:.15}); add(c, turned([[0,0],[.1,0],[.075,.06],[.065,1.18],[.11,1.27],[0,1.27]],14), m, 0,0,0,true); set.put(c, x*1.02, .72); }
+    const lintel = new THREE.Group(); add(lintel, new THREE.BoxGeometry(2.25,.16,.12), mat('#d8c39c',{glow:.15}), 0,0,.06,true); add(lintel, new THREE.BoxGeometry(2.2,.15,.045), mat(snowM,{glow:.2}), 0,0,.14); set.put(lintel, 0,.72,1.27,.45);
+    // the name on the backcloth
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g2 = cv.getContext('2d'); const gr = g2.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#5f93d6'); gr.addColorStop(1,'#cfe4fb'); g2.fillStyle = gr; g2.fillRect(0,0,512,256); g2.fillStyle = '#17264f'; g2.font = '130px Sch'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('فيروز',318,122);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.25,.62).rotateX(PI/2), new THREE.MeshBasicMaterial({map:tx, color:'#b9c4d8'})); const ch = new THREE.Group(); ch.add(cloth); set.put(ch, 0,.92,.93,.4);
+    // choir in the shadow behind her
+    for(let i=0;i<9;i++){ const x = -.6+i*.15; if(Math.abs(x) < .1) continue; const q = new THREE.Shape(); q.moveTo(-.055,0); q.lineTo(-.05,.2); q.quadraticCurveTo(-.045,.25,-.018,.262); q.absarc(0,.3,.042,PI*1.35,-PI*.35,true); q.quadraticCurveTo(.045,.25,.05,.2); q.lineTo(.055,0); q.closePath(); const c = cut(q,'#1b1d33'); set.put(c, x, .64, .16+(i%2)*.03, .45); }
+    // string lights
+    const bulbs = [...Array(26)].map((_,i) => { const u = i/25, x = -1.7+u*3.4; const b = ball(new THREE.Group(), .022, mat(i%3?'#ffd98a':'#ffb0a0',{glow:1.6}), 0,0,0); const k = new THREE.Group(); k.add(b); set.put(k, x, .18, 1.62-Math.abs(Math.sin(u*PI*3))*.16, .5); return b; }); set.ticks.push(t => bulbs.forEach((b,i) => b.scale.setScalar(.85+.2*Math.sin(t*2.4+i*1.3))));
+    // cable car
+    const wire = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.9,1.05,1.35), new THREE.Vector3(1.9,1.05,2.05)]), lineM); set.group.add(wire);
+    const car = new THREE.Group(); add(car, new THREE.BoxGeometry(.17,.08,.13), mat('#c8322f'), 0,0,-.17,true); add(car, new THREE.BoxGeometry(.13,.085,.055), mat('#ffe0a0',{glow:1}), 0,0,-.15); add(car, new THREE.CylinderGeometry(.005,.005,.11,5).rotateX(PI/2), gold(), 0,0,-.05); set.group.add(car);
+    set.ticks.push(t => { const u = .5+.5*Math.sin(t*.12); car.position.set(-1.7+3.4*u, 1.0, 1.387+.626*u); car.visible = wire.visible = set.amount > .95; });
+    floor(set, '#dfe9f7', 1.55, .72); set.group.children.filter(o => o.isMesh).at(-1).position.y = -.5;
+    for(const [x,y,r] of [[-1.5,-.95,.2],[1.55,-1.0,.22],[-1.2,-1.15,.13],[1.25,-1.18,.13]]){ const b = new THREE.Group(); ball(b, r, mat(snowM,{glow:.15}), 0,0,0, 1.5,.8,.55); set.put(b,x,y); }
+    return set; },
 };
