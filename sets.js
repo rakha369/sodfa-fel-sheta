@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {mat, add, ball, turned} from './actors.js?v=8';
+import {mat, add, ball, turned} from './actors.js?v=9';
 const PI = Math.PI, R = Math.random;
 const S = a => { const s = new THREE.Shape(); s.moveTo(...a[0]); for(const p of a.slice(1)) s.lineTo(...p); s.closePath(); return s; };
 const gold = () => mat('#e2b45a', {metal:true});
@@ -217,9 +217,9 @@ export const builders = {
     for(const x of [-.98,-.72,.72,.98]){ const c = new THREE.Group(), m = mat('#d8c39c',{glow:.15}); add(c, turned([[0,0],[.1,0],[.075,.06],[.065,1.18],[.11,1.27],[0,1.27]],14), m, 0,0,0,true); set.put(c, x*1.02, .72); }
     const lintel = new THREE.Group(); add(lintel, new THREE.BoxGeometry(2.25,.16,.12), mat('#d8c39c',{glow:.15}), 0,0,.06,true); add(lintel, new THREE.BoxGeometry(2.2,.15,.045), mat(snowM,{glow:.2}), 0,0,.14); set.put(lintel, 0,.72,1.27,.45);
     // the name on the backcloth
-    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g2 = cv.getContext('2d'); const gr = g2.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#5f93d6'); gr.addColorStop(1,'#cfe4fb'); g2.fillStyle = gr; g2.fillRect(0,0,512,256); g2.fillStyle = '#17264f'; g2.font = '130px Sch'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('فيروز',318,122);
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g2 = cv.getContext('2d'); const gr = g2.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#5f93d6'); gr.addColorStop(1,'#cfe4fb'); g2.fillStyle = gr; g2.fillRect(0,0,512,256); g2.fillStyle = '#17264f'; g2.font = '96px Sch'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('ماجد',345,70); g2.fillText('المهندس',345,165);
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.25,.62).rotateX(PI/2), new THREE.MeshBasicMaterial({map:tx, color:'#b9c4d8'})); const ch = new THREE.Group(); ch.add(cloth); set.put(ch, 0,.92,.93,.4);
-    // choir in the shadow behind her
+    // choir in the shadow behind him
     for(let i=0;i<9;i++){ const x = -.6+i*.15; if(Math.abs(x) < .1) continue; const q = new THREE.Shape(); q.moveTo(-.055,0); q.lineTo(-.05,.2); q.quadraticCurveTo(-.045,.25,-.018,.262); q.absarc(0,.3,.042,PI*1.35,-PI*.35,true); q.quadraticCurveTo(.045,.25,.05,.2); q.lineTo(.055,0); q.closePath(); const c = cut(q,'#1b1d33'); set.put(c, x, .64, .16+(i%2)*.03, .45); }
     // string lights
     const bulbs = [...Array(26)].map((_,i) => { const u = i/25, x = -1.7+u*3.4; const b = ball(new THREE.Group(), .022, mat(i%3?'#ffd98a':'#ffb0a0',{glow:1.6}), 0,0,0); const k = new THREE.Group(); k.add(b); set.put(k, x, .18, 1.62-Math.abs(Math.sin(u*PI*3))*.16, .5); return b; }); set.ticks.push(t => bulbs.forEach((b,i) => b.scale.setScalar(.85+.2*Math.sin(t*2.4+i*1.3))));

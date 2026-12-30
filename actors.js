@@ -132,6 +132,10 @@ export function person(o){
   if(o.wand){ const w = joint(arms[1].hand); w.rotation.x = -PI/2; add(w, new THREE.CylinderGeometry(.009,.009,.34,8).rotateX(PI/2), mat('#e2b45a',{metal:true}), 0,0,.1); ball(w, .032, mat(o.wand, {glow:2}), 0,0,.3, 1,1,1.5); }
   if(o.fan){ const f = joint(arms[0].hand); add(f, new THREE.CircleGeometry(.13, 12, .35, PI-.7).rotateX(PI/2), mat(o.fan, {side:THREE.DoubleSide, glow:.3}), 0,-.02,0); }
   if(o.oud){ const d = joint(spine, .02,-.14,.06); d.rotation.y = .9; ball(d, .11, mat('#9a5a2c'), 0,0,0, 1,.45,1.25, true); add(d, new THREE.BoxGeometry(.03,.02,.24), mat('#3a2012'), 0,0,.22); ball(d, .028, mat('#3a2012'), 0,-.05,.01, 1,.2,1); root.userData.oud = d; }
+  if(o.suit){ // white shirt, dark tie and lapels
+    const sh = mat('#f7f5f0',{glow:.25}), lap = mat('#2c3352'); ball(spine, .05, sh, 0,-.062,.19, .8,.62,1.35); ball(spine, .012, mat('#7a1f33'), 0,-.099,.235, 1.3,.7,1); add(spine, tube([[0,-.098,.228],[0,-.1,.18],[0,-.096,.135]], .009), mat('#7a1f33'));
+    [-1,1].forEach(s => add(spine, tube([[s*.045,-.06,.262],[s*.05,-.092,.2],[s*.006,-.098,.11]], .012), lap)); }
+  if(o.beard){ const bd = mat('#2a1c18'); add(head, tube([[-.158,-.055,.13],[-.128,-.105,.062],[-.06,-.142,.03],[0,-.15,.022],[.06,-.142,.03],[.128,-.105,.062],[.158,-.055,.13]], .012), bd); add(head, tube([[-.042,-.166,.1],[0,-.174,.112],[.042,-.166,.1]], .007), bd); }
   let cape = null;
   if(o.cape || o.veil){ const g = new THREE.PlaneGeometry(1,1,10,12), base = g.attributes.position.array.slice();
     cape = add(o.veil ? head : spine, g, o.veil ? mat('#ffffff', {opacity:.45, side:THREE.DoubleSide, glow:.6}) : mat(o.cape, {side:THREE.DoubleSide}));
@@ -194,7 +198,7 @@ export const cast = {
   beautyGown: () => person({top:'#ef7f99', dress:'gown', hair:'#5b2f1c', style:'waves', eyes:'#5a3418', accent:'#ffe9b0', shoes:'#8a2740', flower:'#c8324b'}),
   beast: () => person({top:'#1f6a52', coat:true, skin:'#98a0b8', hair:'#626a86', pale:'#cfd5e4', style:'mane', beast:true, eyes:'#c98a1e', legs:'#26304a', shoes:'#626a86', accent:'#e9c987', size:1.3, oud:true}),
   cinderella: () => person({top:'#c5b6ea', dress:'gown', hair:'#9a4524', style:'crown', skin:'#f0bd93', eyes:'#3d5f9a', accent:'#f4f7ff', shoes:'#d8f4ff'}),
-  singer: () => person({top:'#f6f1ea', dress:'gown', hair:'#6b3a22', style:'waves', cape:'#fffaf2', skin:'#f0c3a0', eyes:'#4a3020', shoes:'#efe6d8', accent:'#f4e3b4', size:.98}),
+  singer: () => person({top:'#1b1f33', coat:true, suit:true, beard:true, hair:'#17100e', style:'short', skin:'#d8a47c', eyes:'#33200f', legs:'#141829', shoes:'#0f0d14', accent:'#c9ced8', size:1.1}),
   // Reem and Amr: neutral looks until Mansour describes them
   reem: () => person({top:'#b5405f', dress:'gown', hair:'#3a2018', style:'waves', skin:'#eebb95', eyes:'#4a2a17', accent:'#ffe3a0', shoes:'#8a2740', size:.98}),
   amr: () => person({top:'#22335f', coat:true, hair:'#1f1512', style:'short', skin:'#d9a077', eyes:'#3a2214', accent:'#e9c987', legs:'#1a2340', shoes:'#2a1a12', size:1.1}),

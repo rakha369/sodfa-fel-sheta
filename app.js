@@ -1,8 +1,8 @@
-import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=8';
-import {cast, wash, mat, add, ball, turned} from './actors.js?v=8';
-import {builders, lantern, star, butterflyBird} from './sets.js?v=8';
-import {chapters, letter, scenes} from './story.js?v=8';
-import * as sfx from './sfx.js?v=8';
+import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=9';
+import {cast, wash, mat, add, ball, turned} from './actors.js?v=9';
+import {builders, lantern, star, butterflyBird} from './sets.js?v=9';
+import {chapters, letter, scenes} from './story.js?v=9';
+import * as sfx from './sfx.js?v=9';
 const fx = sfx.play;
 
 const PI = Math.PI, V3 = THREE.Vector3, R = Math.random;
@@ -450,14 +450,14 @@ async function finale(){
 }
 
 // ---------- the song: the clip itself, opened with the key in Reem's link (kept on the device, so later visits work without it)
-const SONG = 101;
+const SONG = 82;
 const song = {audio:null, loading:null, wanted:false};
 let secret = new URLSearchParams(location.hash.slice(1)).get('k');
 try{ if(secret) localStorage.setItem('k', secret); else secret = localStorage.getItem('k'); }catch{}
 const loadSong = () => song.loading ??= (async () => {
   const raw = Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const b = await (await fetch('audio/song.bin?v=6')).arrayBuffer();
+  const b = await (await fetch('audio/song.bin?v=9')).arrayBuffer();
   const mp3 = await crypto.subtle.decrypt({name:'AES-GCM', iv:b.slice(0,12)}, key, b.slice(12));
   song.audio = new Audio(URL.createObjectURL(new Blob([mp3], {type:'audio/mpeg'}))); song.audio.preload = 'auto'; return true;
 })().catch(e => { console.warn('song', e.name); song.loading = null; return false; });
