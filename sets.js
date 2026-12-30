@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {mat, add, ball, turned} from './actors.js';
+import {mat, add, ball, turned} from './actors.js?v=3';
 const PI = Math.PI, R = Math.random;
 const S = a => { const s = new THREE.Shape(); s.moveTo(...a[0]); for(const p of a.slice(1)) s.lineTo(...p); s.closePath(); return s; };
 const gold = () => mat('#e2b45a', {metal:true});
@@ -88,8 +88,6 @@ export const builders = {
     set.put(tw, -1.3, .48);
     water(set, ['#3f5f9e','#2f4a86'], .5);
     for(const [x,h] of [[-1.75,.62],[1.75,.7],[1.55,.45]]) set.put(fir(h), x, .2);
-    const boat = new THREE.Group(); boat.add(cut(S([[-.82,.24],[-.6,.22],[.6,.22],[.86,.34],[.55,0],[-.55,0]]), '#8a4a2a')); const trimB = add(boat, new THREE.BoxGeometry(1.22,.02,.035), gold(), 0,-.025,.19);
-    set.put(boat, .1, -.72, 0, .45); set.boat = boat; set.ticks.push(t => boat.position.z = Math.sin(t*1.6)*.012);
     flowers(set, '#f08fb0'); return set; },
 
   harbour(){ const set = popSet(); sky(set, '#1f6b73');
@@ -172,7 +170,8 @@ export const builders = {
     set.put(c, 0, .9, 1.0, .1); set.clock = c;
     set.ticks.push((t,dt) => { if(c.userData.running && c.userData.a < -.07) c.userData.a += dt*.055; mn.rotation.y = c.userData.a; });
     for(let i=0;i<5;i++){ const s = add(new THREE.Group(), new THREE.BoxGeometry(1.1-i*.13,.16,.09), mat(i%2?'#cfe0f4':'#e8f1fc'), 0,0,.045+i*.09, true).parent; set.put(s, -.95, -.05+i*.13, 0, .1); }
-    const sl = new THREE.Group(); ball(sl, .06, mat('#d8f4ff',{glow:.9, opacity:.8}), 0,0,.035, 1.5,.8,.55); add(sl, new THREE.ConeGeometry(.02,.07,8).rotateX(-PI/2), mat('#d8f4ff',{glow:.9, opacity:.8}), .07,0,.03);
+    const sl = new THREE.Group(), glass = mat('#9fdcf5',{glow:.35});
+    ball(sl, .06, glass, -.06,0,.035, 1.35,.75,.55, true); ball(sl, .05, glass, .05,0,.075, 1.1,.75,.8, true); add(sl, new THREE.CylinderGeometry(.014,.008,.09,8).rotateX(PI/2), glass, .085,0,.04, true); ball(sl, .018, mat('#ffffff',{glow:1}), -.07,-.03,.075); sl.scale.setScalar(1.5);
     set.put(sl, -.55, -.55, 0, .5); set.slipper = sl; floor(set, '#2b4a80'); flowers(set, '#9fd0f5'); return set; },
 
   theatre(){ const set = popSet(); set.put(cloudHill(3.5, 2.0, 1, '#24103f'), 0, 1.15);

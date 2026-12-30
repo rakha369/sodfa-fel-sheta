@@ -59,6 +59,11 @@ export function person(o){
   const legs = [-1,1].map(s => { const h = joint(hips, s*.062, 0, 0); limb(h, .043, .17, legM);
     const k = joint(h, 0, 0, -.19); limb(k, .036, .17, legM); ball(k, .052, shoe, 0, -.025, -.205, 1, 1.45, .75, true); return {h, k}; });
   const spine = joint(hips);
+  let tail = null;
+  if(o.tail){ legs.forEach(l => l.h.visible = false); tail = joint(hips); const tm = mat(o.tail), fin = mat(o.fin, {side:THREE.DoubleSide, glow:.25});
+    for(let i=0;i<13;i++){ const t = i/12; ball(tail, .108*(1-t*.68), tm, Math.sin(t*2.4)*.07, -Math.max(0,t-.55)*.42, .02-.4*Math.min(1,t*1.35)+Math.max(0,t-.74)*.12, 1,.86,1.15, true); }
+    for(let i=1;i<6;i++) add(tail, new THREE.TorusGeometry(.103-i*.009, .005, 6, 28), trim, Math.sin(i*.2)*.07, 0, .0-i*.055).scale.set(1,.86,1);
+    [-1,1].forEach(s => { const f = ball(tail, .13, fin, .05+s*.1, -.25, -.33, 1,.22,.62, true); f.rotation.y = s*.55; }); }
   add(spine, turned([[0,0],[.095,0],[.082,.07],[.105,.18],[.098,.235],[.055,.275],[0,.28]]), cloth, 0,0,0, true).scale.set(1, .82, 1);
   add(spine, new THREE.TorusGeometry(.086, .013, 8, 32), trim, 0,0,.05).scale.set(1, .82, 1);
   let skirt = null;
@@ -100,6 +105,21 @@ export function person(o){
     ball(locks, .025, trim, -.14,-.11,-.36); [-1,1].forEach(s => add(locks, tube([[0,-.15,.33],[s*.12,-.13,.28],[s*.165,-.07,.17]], .026), hair)); }
   if(o.style === 'bun'){ ball(locks, .09, hair, 0,.05,.36, 1,1,.85, true); add(locks, new THREE.TorusGeometry(.065,.012,8,24), trim, 0,.05,.32);
     [-1,1].forEach(s => add(locks, tube([[0,-.155,.325],[s*.13,-.12,.29],[s*.17,-.05,.13]], .022), hair)); }
+  if(o.style === 'golden'){ // the tale's own sign: a braid that reaches the floor and keeps going
+    [-1,1].forEach(s => add(locks, tube([[0,-.155,.325],[s*.13,-.125,.27],[s*.175,-.06,.1]], .03), hair));
+    const br = joint(body), pt = i => i < 17 ? [-.19-Math.sin(i*.35)*.02, -.13-i*.006, .82-i*.047] : [-.19+(i-17)*.052, -.24-Math.sin((i-17)*.32)*.12, .045];
+    for(let i=0;i<30;i++){ const p = pt(i); ball(br, .062-i*.0006, hair, p[0]+(i%2?.014:-.014), p[1], p[2], 1,1,1.12, true);
+      if(i%4===2){ const f = joint(br, p[0], p[1]-.06, p[2]+.01), m = mat(['#ffffff','#ff9fb5','#ffe08a'][(i>>2)%3], {glow:.4}); for(let k=0;k<5;k++) ball(f, .015, m, Math.cos(k*1.257)*.017, 0, Math.sin(k*1.257)*.017, 1,.5,1); ball(f, .009, mat('#f2a93c'), 0,-.012,0); } } }
+  if(o.style === 'crown'){ for(let i=0;i<15;i++){ const q = i/14*PI; ball(locks, .042, hair, Math.cos(q)*.165, -.045+Math.sin(q)*-.035, .235+Math.sin(q)*.115, 1,1,1, true); } ball(locks, .1, hair, 0,.13,.16, 1.2,.9,1, true);
+    [-1,1].forEach(s => add(locks, tube([[s*.03,-.155,.32],[s*.13,-.125,.27],[s*.165,-.08,.17]], .02), hair)); for(let i=0;i<5;i++) ball(locks, .014, mat('#eaf6ff',{glow:.9}), -.1+i*.05, -.13, .325+Math.sin(i/4*PI)*.03); }
+  if(o.style === 'mane'){ for(let i=0;i<26;i++){ const q = i*.2417, r = .19+(i%3)*.012; ball(locks, .07, hair, Math.cos(q)*r, .03+(i%2)*.05, .17+Math.sin(q)*r*1.02, 1,.8,1.1, true); } }
+  if(o.beast){ const horn = mat('#efe0c0'), pale = mat(o.pale), k = joint(head);
+    [-1,1].forEach(s => { const h = tube([[s*.1,-.02,.32],[s*.19,.0,.42],[s*.27,-.02,.4],[s*.29,-.06,.31]], .026); add(k, h, horn, 0,0,0, true); ball(k, .026, horn, s*.29,-.06,.31); ball(k, .05, hair, s*.19,-.04,.27, 1.2,.5,.8, true); ball(k, .012, mat('#fffdf4',{glow:.4}), s*.036,-.232,.078, 1,.8,1.9); });
+    ball(k, .078, pale, 0,-.165,.102, 1.15,.85,.8, true); ball(k, .026, dark, 0,-.232,.137, 1.3,.7,.8); add(k, tube([[-.05,-.226,.085],[0,-.236,.068],[.05,-.226,.085]], .006), dark); smile.position.y = .06; smile.visible = false;
+    ball(spine, .1, pale, 0,-.045,.225, 1.1,.6,.8, true); }
+  if(o.flower){ const f = joint(head, .13,-.11,.29), m = mat(o.flower,{glow:.35}); for(let k=0;k<5;k++) ball(f, .028, m, Math.cos(k*1.257)*.028, 0, Math.sin(k*1.257)*.028, 1,.6,1); ball(f, .016, mat('#ffe08a',{glow:.6}), 0,-.02,0); }
+  if(o.starfish){ const f = joint(head, .13,-.12,.28); for(let k=0;k<5;k++) ball(f, .02, mat('#ffd27a',{glow:.6}), Math.cos(k*1.257+1.57)*.028, 0, Math.sin(k*1.257+1.57)*.028, 1,.6,1); }
+  if(o.crown){ const k = joint(head, 0,0,.325); add(k, new THREE.CylinderGeometry(.105,.1,.035,24,1,true).rotateX(PI/2), mat('#e2b45a',{metal:true, side:THREE.DoubleSide})); for(let i=0;i<8;i++) ball(k, .017, mat('#e2b45a',{metal:true}), Math.cos(i*PI/4)*.103, Math.sin(i*PI/4)*.103, .03, 1,1,1.7); }
   if(o.style === 'short'){ for(let i=0;i<9;i++) ball(locks, .05, hair, -.12+i*.03, -.115-Math.sin(i/8*PI)*.022, .295+Math.sin(i*1.7)*.012, 1,1,.8); }
   if(o.hat === 'top'){ const h = joint(head, .02,.01,.325); h.rotation.y = .14; add(h, turned([[0,0],[.17,0],[.17,.012],[.11,.016],[.105,.17],[0,.175]]), mat('#17101f'), 0,0,0, true);
     add(h, new THREE.TorusGeometry(.11,.016,8,32), mat(o.accent || '#b53d9a', {glow:.5}), 0,0,.035); }
@@ -148,8 +168,9 @@ export function person(o){
     legs[0].h.rotation.x = cur.lh; legs[0].k.rotation.x = cur.lk; legs[1].h.rotation.x = cur.rh; legs[1].k.rotation.x = cur.rk;
     const blink = (t % 3.4) < .13 ? .12 : 1; eyes.forEach(e => e.scale.z = blink);
     const m = P.pose === 'sing' ? .45 + .55*Math.abs(Math.sin(t*4.3)*Math.sin(t*1.9)+.3) : P.mouth;
-    open.visible = m > .05; smile.visible = !open.visible; open.scale.set(.9, .4, m*1.15);
+    open.visible = m > .05; smile.visible = !open.visible && !o.beast; open.scale.set(.9, .4, m*1.15);
     if(skirt){ const spin = P.pose === 'dance' ? 1 : 0; skirt.scale.x += ((1+spin*.14)-skirt.scale.x)*f; skirt.scale.y = skirt.scale.x; skirt.rotation.z = Math.sin(t*4)*.14*spin + Math.sin(t*1.6)*.03; skirt.rotation.x = P.pose === 'sit' ? -1.25 : -cur.lean*.5; }
+    if(tail){ const sw = P.pose === 'swim'; tail.rotation.x += ((sw ? 1.05+Math.sin(t*6)*.28 : Math.sin(t*1.7)*.05) - tail.rotation.x)*f; tail.rotation.z = Math.sin(t*1.3)*.08; }
     if(locks) locks.rotation.y = Math.sin(t*1.8)*.025;
     if(cape){ const {base, top, len, w} = cape.userData, q = cape.geometry.attributes.position;
       for(let i=0;i<q.count;i++){ const u = base[i*3]*2, v = .5 - base[i*3+1];
@@ -160,15 +181,16 @@ export function person(o){
   return root;
 }
 
+// Own designs. Only the signs that belong to the old tales (Grimm, Andersen, Beaumont, Perrault) are used.
 export const cast = {
-  nour:  () => person({top:'#c0334d', dress:'short', hair:'#3a1d10', style:'curls', skin:'#c98a62', legs:'#3f2a4d', shoes:'#6b2d20', accent:'#ffd27a', wand:'#ffb347'}),
-  saher: () => person({top:'#2e6f73', coat:true, hair:'#241713', style:'short', hat:'cap', skin:'#d99b6c', legs:'#2b2f45', size:1.04}),
-  dorra: () => person({top:'#ee6a52', coat:true, hair:'#17100f', style:'braid', skin:'#b87752', legs:'#1f6f78', shoes:'#f2c14e', accent:'#fff1d0'}),
-  dorraGown: () => person({top:'#fbf7ef', dress:'gown', hair:'#17100f', style:'braid', skin:'#b87752', shoes:'#f4ead8', veil:true}),
-  younis:() => person({top:'#c9963c', coat:true, hair:'#4a2a18', style:'short', hat:'cap', legs:'#3a3050', size:1.04}),
-  ward:  () => person({top:'#3f7a55', dress:'short', hair:'#5b2a1c', style:'bun', eyes:'#2f5b3a', scarf:'#8a2740', apron:'#22336e', legs:'#5a3a2a', shoes:'#6b4a2a'}),
-  wardGold: () => person({top:'#f0b93a', dress:'gown', hair:'#5b2a1c', style:'bun', eyes:'#2f5b3a', scarf:'#8a2740', accent:'#fff0b0', shoes:'#8a2740'}),
-  zein:  () => person({top:'#28468c', coat:true, hair:'#191114', style:'waves', skin:'#c58a63', legs:'#1d2440', accent:'#e9c987', size:1.06, oud:true}),
-  hana:  () => person({top:'#8fc3ea', coat:true, hair:'#e3e8f2', style:'short', skin:'#f3c6a4', eyes:'#2d4f86', accent:'#eef4ff', legs:'#31507e', shoes:'#c9d6ea', glasses:true}),
+  rapunzel: () => person({top:'#2f8f7a', dress:'short', hair:'#f2b83c', style:'golden', skin:'#f3c39c', eyes:'#3f6b35', legs:'#f4e5c5', shoes:'#8a4a2a', accent:'#ffe3a0', flower:'#ff9fb5'}),
+  lostPrince: () => person({top:'#7a2f45', coat:true, hair:'#2a1a14', style:'short', crown:true, skin:'#c98a62', legs:'#2b2f45', size:1.06, cape:'#2b3f73'}),
+  mermaid: () => person({top:'#2f8fa3', hair:'#22346e', style:'waves', skin:'#d79c78', eyes:'#2b6f8a', sleeves:false, tail:'#f08a6c', fin:'#ffc9a3', accent:'#ffe3b0', starfish:true}),
+  bride: () => person({top:'#fbf7ef', dress:'gown', hair:'#22346e', style:'waves', skin:'#d79c78', eyes:'#2b6f8a', shoes:'#f4ead8', veil:true, starfish:true}),
+  seaPrince: () => person({top:'#d9a441', coat:true, hair:'#5a3018', style:'short', crown:true, skin:'#f0bd93', legs:'#3a3050', size:1.06}),
+  beauty: () => person({top:'#3f7a55', dress:'short', hair:'#5b2f1c', style:'waves', eyes:'#5a3418', apron:'#f1e3c6', legs:'#5a3a2a', shoes:'#6b4a2a', flower:'#c8324b'}),
+  beautyGown: () => person({top:'#ef7f99', dress:'gown', hair:'#5b2f1c', style:'waves', eyes:'#5a3418', accent:'#ffe9b0', shoes:'#8a2740', flower:'#c8324b'}),
+  beast: () => person({top:'#1f6a52', coat:true, skin:'#98a0b8', hair:'#626a86', pale:'#cfd5e4', style:'mane', beast:true, eyes:'#c98a1e', legs:'#26304a', shoes:'#626a86', accent:'#e9c987', size:1.3, oud:true}),
+  cinderella: () => person({top:'#c5b6ea', dress:'gown', hair:'#9a4524', style:'crown', skin:'#f0bd93', eyes:'#3d5f9a', accent:'#f4f7ff', shoes:'#d8f4ff'}),
   sahar: () => person({top:'#6a2a8c', dress:'gown', hair:'#1d0f2b', style:'waves', cape:'#2a2f8c', skin:'#dca07a', shoes:'#170b22', eyes:'#5b2a86', accent:'#e455b8', wand:'#e7a6ff', fan:'#f4c6f0'}),
 };
