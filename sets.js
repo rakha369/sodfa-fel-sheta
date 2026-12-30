@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {mat, add, ball, turned} from './actors.js?v=4';
+import {mat, add, ball, turned} from './actors.js?v=5';
 const PI = Math.PI, R = Math.random;
 const S = a => { const s = new THREE.Shape(); s.moveTo(...a[0]); for(const p of a.slice(1)) s.lineTo(...p); s.closePath(); return s; };
 const gold = () => mat('#e2b45a', {metal:true});
