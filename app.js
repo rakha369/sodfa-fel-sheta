@@ -1,8 +1,8 @@
-import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=7';
-import {cast, wash, mat, add, ball, turned} from './actors.js?v=7';
-import {builders, lantern, star, butterflyBird} from './sets.js?v=7';
-import {chapters, letter, scenes} from './story.js?v=7';
-import * as sfx from './sfx.js?v=7';
+import {$, THREE, scene, world, renderer, composer, camera, shared, S, B, TILT, fly, flyMesh, book, snow, dust, updateSpine, maps} from './engine.js?v=8';
+import {cast, wash, mat, add, ball, turned} from './actors.js?v=8';
+import {builders, lantern, star, butterflyBird} from './sets.js?v=8';
+import {chapters, letter, scenes} from './story.js?v=8';
+import * as sfx from './sfx.js?v=8';
 const fx = sfx.play;
 
 const PI = Math.PI, V3 = THREE.Vector3, R = Math.random;
@@ -449,31 +449,22 @@ async function finale(){
   await say(scenes[31].b[1]);
 }
 
-// ---------- the song: up to the end of the title line; from the encrypted clip, else YouTube's own player
-const SONG = {ids:['TPujSyd1EUk','BUoDZMvueMw','IOFJN8-1cDc'], start:0, length:101};
-const song = {player:null, ready:null, playing:false, wanted:false, i:0};
-const own = {audio:null, ok:false, ended:null};
-const secret = new URLSearchParams(location.hash.slice(1)).get('k');
-if(secret) (async () => {
+// ---------- the song: the clip itself, opened with the key in Reem's link (kept on the device, so later visits work without it)
+const SONG = 101;
+const song = {audio:null, loading:null, wanted:false};
+let secret = new URLSearchParams(location.hash.slice(1)).get('k');
+try{ if(secret) localStorage.setItem('k', secret); else secret = localStorage.getItem('k'); }catch{}
+const loadSong = () => song.loading ??= (async () => {
   const raw = Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   const b = await (await fetch('audio/song.bin?v=6')).arrayBuffer();
   const mp3 = await crypto.subtle.decrypt({name:'AES-GCM', iv:b.slice(0,12)}, key, b.slice(12));
-  own.audio = new Audio(URL.createObjectURL(new Blob([mp3], {type:'audio/mpeg'}))); own.audio.preload = 'auto'; own.ok = true;
-})().catch(e => console.warn('song', e.name));
+  song.audio = new Audio(URL.createObjectURL(new Blob([mp3], {type:'audio/mpeg'}))); song.audio.preload = 'auto'; return true;
+})().catch(e => { console.warn('song', e.name); song.loading = null; return false; });
+if(secret) loadSong();
 // phones only allow sound that a touch has started once
-addEventListener('pointerup', () => { sfx.unlock(); const a = own.audio; if(a && !a.dataset.go && a.paused){ a.dataset.go = 1; a.muted = true; a.play().then(() => { if(!song.wanted){ a.pause(); a.currentTime = 0; } a.muted = false; }, () => { a.muted = false; delete a.dataset.go; }); } }, true);
-function loadSong(){
-  if(own.ok) return Promise.resolve(true);
-  return song.ready ??= new Promise(ok => {
-    const fail = setTimeout(() => ok(false), 12000);
-    window.onYouTubeIframeAPIReady = () => { song.player = new YT.Player('yt', {width:'100%', height:'100%', host:'https://www.youtube-nocookie.com', videoId:SONG.ids[0],
-      playerVars:{start:SONG.start, playsinline:1, rel:0, controls:1},
-      events:{ onReady:() => { clearTimeout(fail); ok(true); }, onStateChange:e => { song.playing = e.data === 1; },
-        onError:() => { if(++song.i < SONG.ids.length && song.wanted) song.player.loadVideoById(SONG.ids[song.i], SONG.start); } }}); };
-    const j = document.createElement('script'); j.src = 'https://www.youtube.com/iframe_api'; j.onerror = () => { clearTimeout(fail); ok(false); }; document.head.append(j); });
-}
-function stopSong(){ song.wanted = false; if(own.audio && !own.audio.paused) own.audio.pause(); $('#song').classList.remove('in'); try{ song.player?.pauseVideo?.(); }catch{} }
+addEventListener('pointerup', () => { sfx.unlock(); const a = song.audio; if(a && !a.dataset.go && a.paused){ a.dataset.go = 1; a.muted = true; a.play().then(() => { if(!song.wanted){ a.pause(); a.currentTime = 0; } a.muted = false; }, () => { a.muted = false; delete a.dataset.go; }); } }, true);
+function stopSong(){ song.wanted = false; if(song.audio && !song.audio.paused) song.audio.pause(); }
 function snowfall(n=420){
   const a = new Float32Array(n*3); for(let i=0;i<n;i++) a.set([R()*4.4-2.2, R()*3-1.7, R()*2.6], i*3);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a,3)); const m = snow.material.clone(); m.size = .045;
@@ -494,21 +485,18 @@ async function concert(){
   const a = walk(amr, .55,-.62, 2.2), b = walk(reem, .07,-.62, 2.2); await a; await b;
   reem.rotation.z = 1; amr.rotation.z = -1;
   act(amr,'bow'); await wait(1.2); act(amr,'reach');
-  await touch('شغّلي الأغنية', 9e9);
+  const id = run, ready = !!secret && (await loadSong() || await loadSong()); if(id !== run) throw Stale;
+  await touch(ready ? 'شغّلي الأغنية' : 'ابدئي الرقصة', 9e9);
   act(singer,'sing'); act(amr,'lead'); act(reem,'follow');
-  song.wanted = true; sfx.endLoop(); sfx.music(false);
-  const id = run; let over = null;
-  if(own.ok){ const a = own.audio; a.muted = !sound; a.currentTime = 0; over = new Promise(ok => a.onended = ok);
-    await a.play().then(() => song.playing = true, () => over = null); if(id !== run) throw Stale; }
-  if(!over){ $('#song').classList.add('in');
-    own.ok = false; loadSong().then(ok => { if(id !== run || !song.wanted) return; if(!ok){ $('#song').classList.remove('in'); return; } song.player.setVolume(sound ? 100 : 0); song.player.loadVideoById(SONG.ids[song.i], SONG.start); }); }
+  let over = null;
+  if(ready){ const a = song.audio; song.wanted = true; sfx.endLoop(); sfx.music(false); over = new Promise(ok => a.onended = ok);
+    for(;;){ a.muted = !sound; a.currentTime = 0; const ok = await a.play().then(() => true, () => false); if(id !== run) throw Stale; if(ok) break; await touch('المسي عشان الأغنية تشتغل', 9e9); } }
+  else sfx.violin();
   // they turn slowly around each other
   let clockT = 0; const r = .235;
   prop(new THREE.Group(), 0,0,0, (t,dt) => { clockT += dt; const q = Math.sin(clockT*.42)*.62, x = Math.cos(q)*r, y = Math.sin(q)*r, cx = .3 + Math.sin(clockT*.2)*.07;
     reem.position.set(cx-x, -.62-y, .33); amr.position.set(cx+x, -.62+y, .33); reem.rotation.z = 1.08 + q*.8; amr.rotation.z = -1.08 + q*.8; });
-  // wait for the sound itself, so the minute is a minute of music
-  for(let i=0; i<24 && !song.playing && $('#song').classList.contains('in'); i++) await wait(.5, false);
-  const minute = wait(SONG.length, false);
+  const minute = wait(ready ? SONG : 30, false);
   const drift = (async () => {
     await look(shot(.1,-.45,1.0, 2.1,2.1, -.2,.16, -.06), 9);
     await look(shot(-.15,.1,1.15, 1.9,2.0, .15,.12, -.06), 10);
@@ -520,7 +508,6 @@ async function concert(){
     await look(wide, 14); })();
   drift.catch(() => {});
   if(over){ minute.catch(() => {}); await Promise.race([over, minute.then(() => over)]); if(id !== run) throw Stale; } else await minute;
-  if(!over && song.player?.setVolume) await tween(2.5, t => { try{ song.player.setVolume(100*(1-t)); }catch{} }, x=>x);
   stopSong(); sfx.music(true); fx.cheer(); act(singer,'bow'); act(amr,'idle'); act(reem,'idle');
   await wait(1.6);
 }
@@ -566,11 +553,11 @@ const up = e => { if(!pointers.delete(e.pointerId)) return; pinch = 0; if(!point
 el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 el.addEventListener('wheel', e => { e.preventDefault(); user.zoom = Math.max(.55, Math.min(1.6, user.zoom*(1+e.deltaY*.001))); }, {passive:false});
 function tap(){ if(paused) return setPaused(false); if(touchWait) touchWait.go(); else if(hurry){ hurry.t = hurry.sec; } }
-function setPaused(v){ paused = v; sfx.hold(v); if(song.wanted && own.ok){ v ? own.audio.pause() : own.audio.play(); } else if(song.wanted && song.player?.playVideo) v ? song.player.pauseVideo() : song.player.playVideo(); $('#pause').textContent = v ? 'كمّلي' : 'استني'; }
+function setPaused(v){ paused = v; sfx.hold(v); if(song.wanted) v ? song.audio.pause() : song.audio.play(); $('#pause').textContent = v ? 'كمّلي' : 'استني'; }
 $('#hint').addEventListener('click', () => touchWait && touchWait.go());
 $('#pause').addEventListener('click', () => setPaused(!paused));
 let sound = true;
-$('#sound').addEventListener('click', e => { sound = !sound; sfx.mute(!sound); if(own.audio) own.audio.muted = !sound; song.player?.setVolume?.(sound ? 100 : 0); e.currentTarget.textContent = sound ? 'اكتمي' : 'الصوت'; });
+$('#sound').addEventListener('click', e => { sound = !sound; sfx.mute(!sound); if(song.audio) song.audio.muted = !sound; e.currentTarget.textContent = sound ? 'اكتمي' : 'الصوت'; });
 $('#letter').addEventListener('click', () => touchWait && touchWait.go());
 document.querySelectorAll('#dots button').forEach((b,i) => b.addEventListener('click', () => play(i)));
 
